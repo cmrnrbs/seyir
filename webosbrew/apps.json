@@ -1,0 +1,32 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1
+  },
+  "packages": [
+    {
+      "id": "io.github.cmrnrbs.seyir",
+      "title": "Seyir",
+      "iconUri": "https://raw.githubusercontent.com/cmrnrbs/seyir/main/chromium/icon.png",
+      "manifest": {
+        "id": "io.github.cmrnrbs.seyir",
+        "version": "0.2.0",
+        "type": "native",
+        "title": "Seyir",
+        "appDescription": "Web browser made for the TV remote, with ad, pop-up and cookie banner blocking and a TV player",
+        "iconUri": "https://raw.githubusercontent.com/cmrnrbs/seyir/main/chromium/icon.png",
+        "sourceUrl": "https://github.com/cmrnrbs/seyir",
+        "rootRequired": false,
+        "ipkUrl": "https://github.com/cmrnrbs/seyir/releases/download/v0.2.0/io.github.cmrnrbs.seyir_0.2.0_arm.ipk",
+        "ipkHash": {
+          "sha256": "8856f63d218c6241d203786150e61bb4df98d23e8af4b0f4fd247d6d4b76ef9a"
+        },
+        "ipkSize": 121846402
+      },
+      "shortDescription": "Browser made for the TV remote: blocks ads and cookie banners, has a TV player",
+      "fullDescriptionUrl": "https://raw.githubusercontent.com/cmrnrbs/seyir/main/webosbrew/description.html"
+    }
+  ]
+}
