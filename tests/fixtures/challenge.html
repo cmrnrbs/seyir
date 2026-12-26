@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Bir dakika lütfen...</title>
+</head>
+<body>
+  <h2>Bağlantınızın güvenli olduğu doğrulanıyor</h2>
+  <script>
+    // Save the browser APIs before webOS runs the app script.
+    window.originalFetch = window.fetch;
+    window.originalXhrOpen = XMLHttpRequest.prototype.open;
+  </script>
+  <!-- What a Cloudflare check page loads. The fixture server has no such file; the page does not need it. -->
+  <script src="/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1?ray=abc123" defer></script>
+</body>
+</html>

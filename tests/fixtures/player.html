@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" />
+  <title>Oynatıcı</title>
+  <video width="760" controls autoplay muted src="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"></video>
+  <script>
+    // Tell the parent whether the injected script also ran inside this frame.
+    let sent = 0;
+    const timer = setInterval(() => {
+      if (window.top === window || ++sent > 5) return clearInterval(timer);
+      parent.postMessage({ tvSpikeFrame: { injected: Boolean(window.__tvSpike) } }, '*');
+    }, 1000);
+  </script>
+</html>

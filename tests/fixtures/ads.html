@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" />
+  <title>Reklamlar</title>
+  <style>body { font: 24px sans-serif; padding: 120px 40px; } #slot { display: block; width: 300px; height: 100px; background: orange; }</style>
+  <ins class="adsbygoogle" id="slot">REKLAM</ins>
+  <p>Sayfanın kendi içeriği.</p>
+  <iframe id="frame" src="https://ad.doubleclick.net/banner"></iframe>
+  <script>
+    window.tryAd = () => fetch('https://ad.doubleclick.net/data').then(() => 'loaded', () => 'refused');
+  </script>
+</html>

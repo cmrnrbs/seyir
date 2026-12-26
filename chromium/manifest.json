@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Seyir",
+  "version": "0.2.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlZM2H0KnULteEzMBIDRXBIp3KULaIbrRtzbYerIRhmUOUZvdb0oQnu5xqkbBy1gPNPXbSRQ2MSwvFbW7AXi0YvlBQaBf1LCWhyQZtEJKnHVfo3r1nsOE10yvYc34kVRDQlshX8ltbsadJLBQ+0D+qsp9qNpmZTnyDczGP/TKy8FAF/lQXgzwNDDlhyDzbHw+hoJ4v321envtigjdOLt3afSUjyCToJQyWBt4DsPVYTdH2k7eKt+AQcssVUD9SBy4MX4B0sd1vlwW1b1Uf9gNhEEXW6F01CAkrR9eM/vzU/q8HWoudVD1IFp6y9KOEYXGsnxwv1RO6MXRfI1Q374ZIwIDAQAB",
+  "permissions": ["privacy", "storage", "tabs", "webNavigation"],
+  "chrome_url_overrides": { "newtab": "index.html" },
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": ["https://challenges.cloudflare.com/*"],
+      "js": ["every-frame.js"],
+      "run_at": "document_end",
+      "world": "ISOLATED",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "world": "ISOLATED",
+      "all_frames": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" />
+  <title>Popup ve yönlendirme</title>
+  <style>body { font: 24px sans-serif; padding: 120px 40px; } button, a { display: block; margin: 16px 0; }</style>
+  <button id="cross">Başka siteyi window.open ile aç</button>
+  <button id="same">Aynı siteyi window.open ile aç</button>
+  <button id="redirect">Script ile başka siteye yönlendir</button>
+  <a id="link">Başka siteye bağlantı</a>
+  <a id="blank" target="_blank">Yeni pencerede bağlantı</a>
+  <a id="ad" href="https://ad.doubleclick.net/click">Reklam bağlantısı</a>
+  <script>
+    // "localhost" is another site than 127.0.0.1.
+    const other = `http://localhost:${location.port}/timing.html`;
+    const on = (id, handler) => document.getElementById(id).addEventListener('click', handler);
+    document.getElementById('link').href = other;
+    document.getElementById('blank').href = other;
+    on('cross', () => window.open(other));
+    on('same', () => window.open('timing.html'));
+    on('redirect', () => { location.href = other; });
+    if (location.search === '?trap') {
+      const trap = document.createElement('div');
+      trap.id = 'trap';
+      trap.style.cssText = 'position:fixed;inset:0;z-index:99999';
+      trap.addEventListener('click', () => { location.href = other; });
+      document.body.append(trap);
+    }
+  </script>
+</html>

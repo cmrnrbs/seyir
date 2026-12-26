@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" />
+  <title>iframe oynatıcı</title>
+  <h2>Başka kökenden iframe</h2>
+  <div id="slot"></div>
+  <p><a href="index.html">Listeye dön</a></p>
+  <script>
+    // The player comes from a second port (another origin) unless ?peer= says otherwise.
+    const params = new URLSearchParams(location.search);
+    const peer = params.get('peer') || `${location.protocol}//${location.hostname}:${Number(location.port) + 1}`;
+    const frame = document.createElement('iframe');
+    frame.width = 800;
+    frame.height = 460;
+    frame.allow = 'autoplay; fullscreen';
+    frame.src = `${peer}/${params.get('page') === 'video' ? 'video' : 'player'}.html`;
+    document.querySelector('#slot').append(frame);
+  </script>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "seyir",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web browser for LG webOS TVs with ad, popup and cookie-banner blocking and a TV player mode",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --dir tests/unit",
+    "test:e2e": "npm run build && vitest run --dir tests/e2e",
+    "package": "npm run build && ares-package --no-minify dist/app -o dist",
+    "icons": "node tools/icons.mjs",
+    "fixtures": "node tools/serve-fixtures.mjs",
+    "simulator": "npm run build && node tools/simulator.mjs",
+    "simulator:chromium:setup": "node chromium/simulator/engine.mjs",
+    "simulator:chromium": "node chromium/simulator/run.mjs",
+    "test:simulator:chromium": "node chromium/simulator/run.mjs --check"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "^3.2.6",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

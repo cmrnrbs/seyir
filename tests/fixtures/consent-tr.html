@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" />
+  <title>Çerez bandı</title>
+  <style>body { font: 24px sans-serif; padding: 40px; }</style>
+  <div><p>Teklifi değerlendirin.</p><button>Reddet</button></div>
+  <script>
+    window.choices = [];
+    document.querySelector('button').addEventListener('click', () => window.choices.push('ilgisiz düğme'));
+    // Arrives late, like most banners.
+    setTimeout(() => {
+      const banner = document.createElement('div');
+      banner.innerHTML = '<p>Bu site çerez kullanır.</p><button>Tümünü Kabul Et</button><button>Tümünü Reddet</button>';
+      for (const button of banner.querySelectorAll('button')) button.addEventListener('click', () => window.choices.push(button.textContent));
+      document.body.append(banner);
+    }, 500);
+  </script>
+</html>

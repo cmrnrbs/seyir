@@ -1,0 +1,15 @@
+Third-party material
+
+Ad blocking rules
+-----------------
+Part of the injected script (built from filters/easylist.json) is adapted from
+EasyList, version 202612201622, https://easylist.to/
+Source: The EasyList authors (https://easylist.to/)
+
+Changes: only whole ad hosts, plain CSS hiding rules and the exceptions to them
+are kept, converted to JSON by tools/build-filters.mjs.
+
+EasyList is dual licensed under the GNU General Public License version 3 or
+later, and Creative Commons Attribution-ShareAlike 3.0 Unported or later. The
+adapted rules are offered here under CC BY-SA 3.0:
+https://creativecommons.org/licenses/by-sa/3.0/

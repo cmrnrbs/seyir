@@ -1,0 +1,16 @@
+{
+  "id": "com.cemreonur.seyirbrowser",
+  "version": "0.1.0",
+  "vendor": "Seyir",
+  "type": "web",
+  "main": "index.html",
+  "title": "Seyir",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#4f82f7",
+  "bgColor": "#0a0c18",
+  "splashBackground": "splash.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}
