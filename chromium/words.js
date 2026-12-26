@@ -20,6 +20,16 @@ export const ENGINE = {
   ru: 'Собственный список посещённых страниц движка браузера стирается при каждом запуске Seyir. Части страниц, сохранённые для быстрого открытия (кэш), остаются.',
 };
 
+/** In the same place: the switch in the menu, which the browser keeps as a rule (requests.js). */
+export const SWITCHED = {
+  tr: 'Engellemeyi kapattığınız sitelerin adresleri, orada yeniden açana kadar TV’de saklanır. Geçmişi temizlemek bunları silmez.',
+  en: 'The addresses of sites where you switched the blocking off stay on the TV until you switch it on again there. Clearing the history does not remove them.',
+  de: 'Die Adressen der Seiten, auf denen Sie die Blockierung ausgeschaltet haben, bleiben auf dem TV, bis Sie sie dort wieder einschalten. Das Löschen des Verlaufs entfernt sie nicht.',
+  fr: 'Les adresses des sites où vous avez désactivé le blocage restent sur le téléviseur jusqu’à ce que vous l’y réactiviez. Effacer l’historique ne les supprime pas.',
+  es: 'Las direcciones de los sitios donde ha desactivado el bloqueo se guardan en el televisor hasta que lo vuelva a activar allí. Borrar el historial no las elimina.',
+  ru: 'Адреса сайтов, на которых вы отключили блокировку, хранятся на телевизоре, пока вы не включите её там снова. Очистка истории их не удаляет.',
+};
+
 /** In the privacy policy, in place of what webOS's own engine shows to pages. */
 export const SANDBOX = {
   tr: { title: 'Önemli: parolalar ve ödemeler', text: [

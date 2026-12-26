@@ -159,6 +159,22 @@ describe('popups and redirects', () => {
     await expect.poll(() => page.locator('#trap').count()).toBe(0);
     expect(page.url()).toBe(`${origin}/popup.html?trap`);
   });
+
+  it('leaves the layer behind an open menu to the site, which closes the menu with it', async () => {
+    await open('popup.html?menu');
+    await page.mouse.click(400, 500);
+    expect(await page.evaluate(() => (window as any).pressed)).toBe(true);
+    expect(await page.locator('#layer, #menu').count()).toBe(0);
+    await page.waitForTimeout(900);
+    expect(await page.locator('#tvb-ui .toast').isVisible()).toBe(false);
+  });
+
+  it('removes a layer that is still in the way after the press', async () => {
+    await open('popup.html?stays');
+    await page.mouse.click(400, 500);
+    await expect.poll(() => page.locator('#layer').count()).toBe(0);
+    expect(await page.locator('#menu').count()).toBe(1);
+  });
 });
 
 describe('ads and cookie banners', () => {
@@ -1004,7 +1020,7 @@ describe('history', () => {
       await check();
     });
 
-    it('are kept for the sites on the start screen even while the history is off, and are no history', async () => {
+    it('are taken from what was reported before the history was turned off, and are no history', async () => {
       await app();
       await page.evaluate((url) => {
         localStorage.setItem('tvb:sites', JSON.stringify([{ url, name: 'Ikonlu' }]));
@@ -1040,12 +1056,17 @@ describe('history', () => {
     expect(await page.locator('#history-list .empty').textContent()).toContain('Henüz geçmiş yok');
   });
 
-  it('records nothing while recording is off', async () => {
+  it('records nothing while recording is off, and pages leave no message', async () => {
     await app();
     await page.evaluate(() => localStorage.setItem('tvb:settings', JSON.stringify({ recordHistory: false })));
-    await visitSite(`${origin}/timing.html`, 1);
+    await page.reload();
+    await expect.poll(() => JSON.parse(launchParams).tvb.look.recordHistory).toBe(false);
+    await page.goto(`${origin}/timing.html`);
+    await ready();
+    // Past the second report as well, which waits for the title to settle.
+    await page.waitForTimeout(4600);
+    expect(reported()).toBe(0);
     await page.goto(HOME);
-    await expect.poll(() => reported()).toBe(0);
     await openHistory();
     expect(await page.locator('#history-list .empty').textContent()).toContain('kapalı');
   });
@@ -1183,8 +1204,8 @@ describe('history', () => {
   describe('the More menu on sites', () => {
     const more = () => page.locator('#tvb-ui').getByRole('button', { name: 'Daha fazla', exact: true });
     const panel = () => page.locator('#tvb-ui .panel');
-    const menu = async () => {
-      await visitSite(`${origin}/timing.html`, 1);
+    const menu = async (reports = 1) => {
+      await visitSite(`${origin}/timing.html`, reports);
       await remote(RED);
       await press('Daha fazla');
     };
@@ -1285,7 +1306,8 @@ describe('history', () => {
     it('puts the page among the sites of the start screen, and records nothing about the visit', async () => {
       await app();
       await page.evaluate(() => localStorage.setItem('tvb:settings', JSON.stringify({ recordHistory: false })));
-      await menu();
+      await page.reload();
+      await menu(0);
       await press('Ana ekrana ekle');
       await expect.poll(() => toast().innerText()).toContain('Ana ekrana eklendi');
       // The request is sealed like a visit: the launch parameters name no page.
@@ -1386,7 +1408,7 @@ describe('history', () => {
       await page.getByRole('button', { name: 'Ayarlar' }).click();
       await choose('Tema', 'Açık');
       await visitSite(`${origin}/timing.html`, 1);
-      expect(JSON.parse(launchParams).tvb.look).toEqual({ theme: 'light', accent: 'violet', language: 'auto' });
+      expect(JSON.parse(launchParams).tvb.look).toEqual({ theme: 'light', accent: 'violet', language: 'auto', recordHistory: true });
     });
   });
 

@@ -2,6 +2,17 @@
 
 ## Seyir with its own Chromium
 
+### 0.2.1 (26 December 2026)
+
+Found while going through the code before the application to the Homebrew Channel.
+
+- Requests to known ad servers are stopped before they leave the TV, also inside embedded players. Until now ad scripts were
+  taken off the page only after they had run. EasyList's exceptions are followed, and the switch in the menu turns this off for a
+  site as well. New permission: `declarativeNetRequest`. The extension does not see the requests.
+- While **Keep history** is off, pages leave no note at all. Until now a sealed one waited for the start screen, which dropped it.
+- A site's own invisible layer, there to close a menu with a press beside it, is no longer taken for an ad.
+- Pages of two people on a shared host, such as `a.github.io` and `b.github.io`, count as two sites for the redirect guard.
+
 ### 0.2.0 (26 December 2026)
 
 The first version meant for everyone. Its application ID is `io.github.cmrnrbs.seyir`; earlier test versions had others.

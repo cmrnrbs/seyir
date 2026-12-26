@@ -9,15 +9,16 @@ is what stays on the TV, what goes to the internet and what the sites you open c
 ## What stays on the TV
 
 - The sites on your start screen and your settings.
-- The pages you visited (300 at most), if **Save history** is on. You can switch it off, remove single pages, or clear a
+- The pages you visited (300 at most), if **Keep history** is on. You can switch it off, remove single pages, or clear a
   time range under History.
 - Cookies and other data of the sites, and a cache with parts of the pages, as in any browser. Clearing the history does not
   remove them.
+- The addresses of the sites where you switched the blocking off, until you switch it on again there.
 - The language of the TV's menus and the TV's country, which the browser asks webOS for.
 
-The browser engine keeps lists of visited pages of its own while the app is open, also when **Save history** is off.
-They are erased each time Seyir starts. Also when **Save history** is off, each page you open leaves an encrypted note in
-the app's own storage, which sites cannot read. The start screen discards it the next time it opens.
+The browser engine keeps lists of visited pages of its own while the app is open, also when **Keep history** is off.
+They are erased each time Seyir starts. While **Keep history** is on, each page you open leaves an encrypted note in the
+app's own storage, which sites cannot read, until the start screen adds it to the history. While it is off, there is no note.
 
 Removing the app from the TV removes all of the above. Seyir saves no passwords.
 
@@ -45,7 +46,8 @@ sign in to important accounts here, do not enter payment details, and do not ope
 ## Blocking
 
 Ads, pop-ups and cookie banners are blocked on the TV by rules built into the app (a part of
-[EasyList](https://easylist.to/)). Nothing is downloaded to update them, and what is blocked is not reported anywhere.
+[EasyList](https://easylist.to/)). Nothing is downloaded to update them, and what is blocked is not reported anywhere. The browser itself stops requests to
+known ad servers before they leave the TV; Seyir does not see the requests.
 
 ## Contact
 

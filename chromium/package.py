@@ -193,7 +193,7 @@ def package():
     files[base + '/splash.png'] = ((ROOT/'app/splash.png').read_bytes(), 0o644)
     for name in ['icon.png', 'largeIcon.png']:
         files[f'{base}/{name}'] = ((HERE/'icon.png').read_bytes(), 0o644)
-    for name in ['index.html', 'home.css', 'home.js', 'content.js', 'every-frame.js', worker, 'logo.svg', 'manifest.json', 'THIRD-PARTY.txt', 'sample.webm']:
+    for name in ['index.html', 'home.css', 'home.js', 'ads.json', 'content.js', 'every-frame.js', worker, 'logo.svg', 'manifest.json', 'THIRD-PARTY.txt', 'sample.webm']:
         files[f'{base}/ext/seyir/{name}'] = ((OUT/'ext'/name).read_bytes(), 0o644)
     files[base + '/licenses/Seyir.txt'] = ((ROOT/'LICENSE').read_bytes(), 0o644)
     files[base + '/licenses/ENGINE.txt'] = (NOTICE.encode(), 0o644)

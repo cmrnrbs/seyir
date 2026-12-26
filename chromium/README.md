@@ -62,9 +62,11 @@ node chromium/keyboard.test.mjs
 node chromium/upgrade.test.mjs
 node chromium/film.test.mjs
 node chromium/playback.test.mjs
+node chromium/requests.test.mjs
+node chromium/history.test.mjs
 python3 chromium/language_test.py
 python3 chromium/package.py
-node_modules/.bin/ares-install -d tv dist/seyir-chromium/io.github.cmrnrbs.seyir_0.2.0_arm.ipk
+node_modules/.bin/ares-install -d tv dist/seyir-chromium/io.github.cmrnrbs.seyir_0.2.1_arm.ipk
 node_modules/.bin/ares-launch -d tv io.github.cmrnrbs.seyir
 ```
 
@@ -131,6 +133,12 @@ before it closes the app. The start screen asks the browser for the list. A site
 because it can read what is drawn on it. A tab in the background is muted and its videos are paused when the viewer goes to another tab (`every-frame.js`; not
 when an ad comes in front for a moment, which stopped every film in 0.1.4), and of more than three pages the oldest are unloaded until they are opened again. A window that a page opens
 for another site is closed and offered in a message, as in the main app; one for the same site becomes a tab.
+
+Requests to ad servers are stopped by the browser itself (`requests.js`, `declarativeNetRequest`), also in the frames of
+embedded players. `build.mjs` turns the bundled list into rules (`ads.json`). They go into the profile as dynamic rules: for
+static ones Chromium writes an index into the extension's folder, which is read-only on the TV. The menu's switch adds an
+exception for the site. Hosts that EasyList only lists for windows are not stopped, and neither is Google's ad player for
+films (IMA), which a site's own player waits for; the ads it asks for are.
 
 Chromium keeps running the worker it has seen under a name, also after an update has replaced the file: 0.1.3 went on
 with the worker of 0.1.2, which knew no tabs. `build.mjs` puts a hash of the worker in its name.

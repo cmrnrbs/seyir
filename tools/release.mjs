@@ -62,7 +62,7 @@ const intro = [
 ];
 const points = [
   'A start screen with your own sites, open tabs, recent pages, search and history.',
-  'Blocks ads, pop-ups and cookie banners. One press turns it off for a site. The blocking is lighter than that of a desktop ad blocker.',
+  'Blocks ads, pop-ups and cookie banners. One press turns it off for a site. A desktop ad blocker does more, so some ads get through.',
   'Plays a page’s video full screen with controls made for the remote.',
   'A menu on every page: hold OK, or move the pointer to the top edge.',
   'Dark and light themes, and six languages: English, Turkish, German, French, Spanish and Russian.',

@@ -271,6 +271,8 @@ function start(system: System | null): void {
   if (system && !fromEmbed) {
     let reported = '';
     const report = () => {
+      // Kept nowhere while the viewer has the history off, not even sealed until the start screen drops it.
+      if (readBox(system).look?.recordHistory === false) return;
       const state = `${location.href}\n${document.title}`;
       if (state === reported) return;
       reported = state;

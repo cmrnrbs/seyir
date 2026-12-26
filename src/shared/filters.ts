@@ -3,6 +3,8 @@ import { isSameSite } from './site';
 export interface Rules {
   /** Ad servers; a host also covers its subdomains. */
   hosts: string[];
+  /** Hosts that are ads when a window opens there. */
+  windowHosts?: string[];
   /** CSS selectors hidden on every page. */
   selectors: string[];
   /** CSS selectors hidden on one site and its subdomains. */
@@ -20,7 +22,7 @@ const listed = (map: Record<string, string[]> | undefined, name: string) =>
   map && Object.hasOwn(map, name) ? map[name]! : [];
 
 export function createMatcher(...lists: Rules[]) {
-  const hosts = new Set(lists.flatMap((list) => list.hosts));
+  const hosts = new Set(lists.flatMap((list) => [...list.hosts, ...(list.windowHosts ?? [])]));
   return {
     /** `page` is the address of the page asking; it resolves relative addresses. */
     isAd(url: string, page?: string): boolean {

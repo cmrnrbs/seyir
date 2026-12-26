@@ -25,5 +25,14 @@
       trap.addEventListener('click', () => { location.href = other; });
       document.body.append(trap);
     }
+    // A layer behind an open menu, as sites have it to close the menu with a press beside it. "stays" is an ad's
+    // that lets the page's header lie over it.
+    if (location.search === '?menu' || location.search === '?stays') {
+      document.body.insertAdjacentHTML('beforeend', '<div id="layer" style="position:fixed;inset:0;z-index:10"></div><nav id="menu" style="position:fixed;top:0;right:0;width:200px;height:160px;z-index:11;background:#ccc">Menü</nav>');
+      on('layer', () => {
+        window.pressed = true;
+        if (location.search === '?menu') for (const id of ['layer', 'menu']) document.getElementById(id).remove();
+      });
+    }
   </script>
 </html>

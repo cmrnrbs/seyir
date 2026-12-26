@@ -1,6 +1,8 @@
 // Tabs. They are Chromium's own; its tab strip is out of sight in full screen, so Seyir's menu and start screen
 // take its place. A start screen is where a new tab begins and where the open ones are listed; it is never listed
 // itself, and it closes when the viewer goes from it to another tab.
+import { blocking } from './requests';
+
 const HOME = chrome.runtime.getURL('index.html');
 /** Pages kept in memory at once. An older tab stays in the list and loads again when it is opened. */
 const AWAKE = 3;
@@ -73,6 +75,7 @@ const actions = {
       await chrome.tabs.remove(tab.id);
     }
   },
+  blocking,
   /** How many other tabs there are, and the first page of this one. Not which: a site's page has no business knowing. */
   count: async (tab, at) => ({ others: (await others(tab)).length, first: await firstKey(tab.id, at) }),
 };

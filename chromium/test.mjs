@@ -53,7 +53,7 @@ try {
   // The privacy policy is the one of this app: no service bridge, no sandbox, and the engine's own list.
   await page.locator('#open-privacy').click();
   const policy = await page.locator('#privacy-body').innerText();
-  for (const line of ['(sandbox) olmadan', 'kendi tuttuğu gezilen sayfa listesi', '26 Aralık 2026']) assert.ok(policy.includes(line), line);
+  for (const line of ['(sandbox) olmadan', 'kendi tuttuğu gezilen sayfa listesi', 'Engellemeyi kapattığınız sitelerin adresleri', '26 Aralık 2026']) assert.ok(policy.includes(line), line);
   assert.ok(!/köprü|cihazın benzersiz kimliği/.test(policy));
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');

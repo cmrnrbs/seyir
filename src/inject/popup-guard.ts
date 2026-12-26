@@ -37,6 +37,26 @@ function isClickTrap(element: HTMLElement): boolean {
   );
 }
 
+/** The part of the page that a press at this spot would reach. */
+const reached = (layer: HTMLElement, x: number, y: number) => (layer.getRootNode() as Document | ShadowRoot).elementFromPoint(x, y);
+
+/**
+ * Something of the page lies over the layer: a menu or a window that closes with a press beside it. An ad's layer is
+ * in front of everything.
+ */
+function hasMenuOver(layer: HTMLElement, own?: Element): boolean {
+  const box = layer.getBoundingClientRect();
+  const [left, top] = [Math.max(box.left, 0), Math.max(box.top, 0)];
+  const [width, height] = [Math.min(box.right, innerWidth) - left, Math.min(box.bottom, innerHeight) - top];
+  const steps = Array.from({ length: 16 }, (_, step) => (step + 0.5) / 16);
+  return steps.some((x) =>
+    steps.some((y) => {
+      const over = reached(layer, left + width * x, top + height * y);
+      return over !== null && over !== own && !layer.contains(over);
+    }),
+  );
+}
+
 export function installPopupGuard(ui: Pick<Ui, 'toast'> & Partial<Pick<Ui, 'root'>>, matcher: Matcher): void {
   const blocked = (url: string | null, reason: string) => {
     let host = '';
@@ -72,10 +92,19 @@ export function installPopupGuard(ui: Pick<Ui, 'toast'> & Partial<Pick<Ui, 'root
       const target = path[0];
       // The menu has a layer like that of its own (toolbar.ts).
       if (target instanceof HTMLElement && !(ui.root && path.includes(ui.root.host)) && isClickTrap(target)) {
-        stop();
-        target.remove();
-        ui.toast(t('guard.adLayer'));
-        return;
+        const remove = () => {
+          target.remove();
+          ui.toast(t('guard.adLayer'));
+        };
+        if (!hasMenuOver(target, ui.root?.host)) {
+          stop();
+          return remove();
+        }
+        // The press is the site's, to close its menu. A layer that is still in the way after that was an ad's.
+        const { clientX, clientY } = event;
+        window.setTimeout(() => {
+          if (target.isConnected && reached(target, clientX, clientY) === target && isClickTrap(target)) remove();
+        }, 600);
       }
       const link = path.find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
       if (!link || !/^https?:/.test(link.href)) return;

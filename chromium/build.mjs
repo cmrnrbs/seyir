@@ -38,6 +38,9 @@ const platform = {
         contents = replace(contents, 'start(takeBridge());', 'start(globalThis.seyirMailbox);');
         contents = replace(contents, "import { go, goHome } from './navigate';",
           "import { go } from './navigate';\nimport { watchTabs } from '../../chromium/tabs';\nconst goHome = () => chrome.runtime.sendMessage('home');");
+        // The browser stops the ad requests, so it has to know the site's switch before the page loads again.
+        contents = replace(contents, '      reload();\n    },\n    onOpenElsewhere',
+          "      void chrome.runtime.sendMessage({ action: 'blocking', on: !blocking }).catch(() => {}).then(reload);\n    },\n    onOpenElsewhere");
         contents = replace(contents, '  enableWheelScroll();\n', '  enableWheelScroll();\n  watchTabs({ ui, matcher, blocking });\n');
       } else if (path.endsWith('/inject/challenge.ts')) {
         // content.js asks this before it starts anything.
@@ -64,9 +67,9 @@ const platform = {
     // is Chromium's sandbox.
     build.onLoad({ filter: /src\/home\/privacy\.ts$/ }, async ({ path }) => {
       let contents = await read(path);
-      contents = replace(contents, "import type { Language } from '../shared/i18n';", "import type { Language } from '../shared/i18n';\nimport { ENGINE, SANDBOX } from '../../chromium/words';");
+      contents = replace(contents, "import type { Language } from '../shared/i18n';", "import type { Language } from '../shared/i18n';\nimport { ENGINE, SANDBOX, SWITCHED } from '../../chromium/words';");
       contents = replace(contents, 'new Date(2026, 11, 21)', 'new Date(2026, 11, 26)');
-      contents = replace(contents, '    parts.stored,\n', '    { ...parts.stored, text: [...parts.stored.text, ENGINE[language]] },\n');
+      contents = replace(contents, '    parts.stored,\n', '    { ...parts.stored, text: [...parts.stored.text, ENGINE[language], SWITCHED[language]] },\n');
       contents = replace(contents, '    parts.sites,\n    parts.device,\n', '    { ...parts.sites, text: parts.sites.text.slice(0, 1) },\n    SANDBOX[language],\n');
       return { contents, loader: 'ts' };
     });
@@ -78,6 +81,21 @@ const platform = {
     }));
   },
 };
+/** The ad list as rules for the browser (requests.js), and a number that stands for its contents. */
+async function adRules() {
+  const [base, easylist] = await Promise.all(['base', 'easylist'].map(async name => JSON.parse(await read(resolve(root, `filters/${name}.json`)))));
+  // Google's player for ads in films. A site's own player waits for it and does not start without it. The ads that it
+  // asks for are stopped on their way, and then the film begins.
+  const needed = ['imasdk.googleapis.com'];
+  const hosts = [...new Set([...base.hosts, ...easylist.hosts])].filter(host => !needed.includes(host)).sort();
+  const rules = [
+    { priority: 1, action: { type: 'block' }, condition: { requestDomains: hosts, domainType: 'thirdParty' } },
+    ...easylist.allowed.map(condition => ({ priority: 2, action: { type: 'allow' }, condition })),
+  ];
+  // Rules of the viewer's sites count from 1 (requests.js). These are far above them.
+  const first = 0x10000000 + parseInt(createHash('sha256').update(JSON.stringify(rules)).digest('hex').slice(0, 7), 16);
+  return { first, rules: rules.map((rule, index) => ({ id: first + index, ...rule })) };
+}
 async function build() {
 await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
@@ -87,9 +105,11 @@ if (!recorded?.size || recorded.mtimeMs < (await stat(resolve(here, 'sample.mjs'
   await import('./sample.mjs');
 }
 await cp(sample, resolve(outdir, 'sample.webm'));
+const ads = await adRules();
+await writeFile(resolve(outdir, 'ads.json'), JSON.stringify(ads.rules));
 const options = {
   absWorkingDir: here, outdir, bundle: true, target: 'chrome120', format: 'iife', legalComments: 'none',
-  define: { __ACCOUNT_URL__: '""' }, plugins: [platform],
+  define: { __ACCOUNT_URL__: '""', __ADS__: String(ads.first) }, plugins: [platform],
 };
 await esbuild.build({ ...options, entryPoints: ['home.js', 'content.js', 'every-frame.js'] });
 // Chromium keeps the worker it has seen at an address, also when an update brings another one. A worker that has

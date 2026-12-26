@@ -769,7 +769,8 @@ const mailbox: Promise<Mailbox | null> =
 function publishLook(): void {
   if (!system) return;
   try {
-    writeBox(system, { ...readBox(system), look: { theme: settings.theme, accent: settings.accent, language: settings.language } });
+    const { theme, accent, language, recordHistory } = settings;
+    writeBox(system, { ...readBox(system), look: { theme, accent, language, recordHistory } });
   } catch {
     // The launch parameters could not be written: sites keep the look they had.
   }

@@ -77,13 +77,13 @@ describe('the start screen key', () => {
 describe('the box in the launch parameters', () => {
   it('keeps what else is there', () => {
     const system = { launchParams: JSON.stringify({ displayAffinity: 0, target: 'https://a.test/' }) };
-    writeBox(system, { key: { kty: 'EC' }, log: ['one'], look: { theme: 'light', accent: 'ocean', language: 'de' } });
+    writeBox(system, { key: { kty: 'EC' }, log: ['one'], look: { theme: 'light', accent: 'ocean', language: 'de', recordHistory: false } });
     expect(JSON.parse(system.launchParams)).toEqual({
       displayAffinity: 0,
       target: 'https://a.test/',
-      tvb: { key: { kty: 'EC' }, log: ['one'], look: { theme: 'light', accent: 'ocean', language: 'de' } },
+      tvb: { key: { kty: 'EC' }, log: ['one'], look: { theme: 'light', accent: 'ocean', language: 'de', recordHistory: false } },
     });
-    expect(readBox(system)).toEqual({ key: { kty: 'EC' }, log: ['one'], look: { theme: 'light', accent: 'ocean', language: 'de' } });
+    expect(readBox(system)).toEqual({ key: { kty: 'EC' }, log: ['one'], look: { theme: 'light', accent: 'ocean', language: 'de', recordHistory: false } });
   });
 
   it('reads an object as well as text, and an empty box from anything else', () => {
@@ -95,9 +95,9 @@ describe('the box in the launch parameters', () => {
 
   it('reads only a look that the settings know', () => {
     const look = (value: unknown) => readBox({ launchParams: { tvb: { look: value } } }).look;
-    expect(look({ theme: 'light', accent: 'sunset', language: 'fr', startPage: 'https://a.test/' })).toEqual({ theme: 'light', accent: 'sunset', language: 'fr' });
+    expect(look({ theme: 'light', accent: 'sunset', language: 'fr', startPage: 'https://a.test/' })).toEqual({ theme: 'light', accent: 'sunset', language: 'fr', recordHistory: true });
     // What is not known becomes the default, and what is not an object is no look at all.
-    expect(look({ theme: 'neon', accent: '<script>', language: 'xx' })).toEqual({ theme: 'dark', accent: 'violet', language: 'auto' });
+    expect(look({ theme: 'neon', accent: '<script>', language: 'xx' })).toEqual({ theme: 'dark', accent: 'violet', language: 'auto', recordHistory: true });
     for (const bad of [null, 'light', 7, undefined]) expect(look(bad)).toBeNull();
   });
 

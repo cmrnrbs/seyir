@@ -42,6 +42,7 @@ export const backButton = close => () => {
 
 export function watchTabs({ ui, matcher, blocking }) {
   void recount();
+  void ask({ action: 'blocking', on: blocking });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void recount();
   });

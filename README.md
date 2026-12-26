@@ -53,8 +53,9 @@ Developer Mode ends after some time unless you press **EXTEND** in LG's app. The
 
 ## Limits
 
-- The blocking is lighter than that of a desktop ad blocker. It hides and stops things in the page but does not filter
-  network requests. Some ads get through.
+- Requests to about 51,000 known ad servers are stopped before they leave the TV, and the empty boxes are hidden. What a site
+  sends from its own address gets through, so a desktop ad blocker does more. If a site does not work, turn the blocking off for it
+  in the menu.
 - No DRM: Netflix, Prime Video and similar sites do not play.
 - The browser says what it is. A site can still ask for a check that you are not a robot, or refuse a TV.
 - When you move a film with Seyir's player, the picture is covered for a moment. [chromium/README.md](chromium/README.md)

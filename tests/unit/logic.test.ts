@@ -5,6 +5,8 @@ import { createMatcher } from '../../src/shared/filters';
 import { isSameSite, siteOf } from '../../src/shared/site';
 import { nearest } from '../../src/shared/spatial';
 import { createList } from '../../src/shared/store';
+import base from '../../filters/base.json';
+import easylist from '../../filters/easylist.json';
 import { convert } from '../../tools/build-filters.mjs';
 
 describe('site', () => {
@@ -20,6 +22,12 @@ describe('site', () => {
   it('tells two sites under com.tr apart', () => {
     expect(isSameSite('https://a.com.tr/', 'https://b.com.tr/')).toBe(false);
     expect(isSameSite('https://m.a.com.tr/', 'https://a.com.tr/x')).toBe(true);
+  });
+
+  it('tells the sites of two people on a shared host apart', () => {
+    expect(isSameSite('https://a.github.io/', 'https://b.github.io/')).toBe(false);
+    expect(isSameSite('https://x.a.github.io/', 'https://a.github.io/page')).toBe(true);
+    expect(isSameSite('https://a.github.io/', 'https://github.io/')).toBe(false);
   });
 });
 
@@ -70,6 +78,9 @@ describe('filters', () => {
       '! comment',
       '||ads.example^',
       '||tracker.example^$third-party',
+      '||window.example^$popup',
+      '||window.example^$third-party,popup',
+      '||ads.example^$popup',
       '||cdn.example/banner.js',
       '@@||good.example^',
       '##.ad-box',
@@ -82,11 +93,34 @@ describe('filters', () => {
   it('keeps whole hosts and plain hiding rules only', () => {
     expect(rules).toEqual({
       hosts: ['ads.example', 'tracker.example'],
+      windowHosts: ['window.example'],
+      allowed: [],
       selectors: ['.ad-box'],
       siteSelectors: { 'film.example': ['.film-ad'], 'other.example': ['.film-ad'] },
       siteExceptions: {},
       noGeneric: [],
     });
+  });
+
+  it('takes a window at a host for an ad where the list says so', () => {
+    expect(createMatcher(rules).isAd('https://x.window.example/', 'https://film.example/')).toBe(true);
+  });
+
+  it('turns the exceptions for blocked hosts into rules for the browser', () => {
+    const list = convert(
+      [
+        '||ads.example^',
+        '@@||cdn.ads.example/Player.js$script,third-party,domain=Film.example|~old.film.example',
+        '@@||ads.example/img/*$image,xmlhttprequest',
+        '@@||ads.example/click$popup',
+        '@@||other.example/ads.js$script',
+        '@@||ads.example^$generichide',
+      ].join('\n'),
+    );
+    expect(list.allowed).toEqual([
+      { urlFilter: '||cdn.ads.example/player.js', resourceTypes: ['script'], initiatorDomains: ['film.example'], excludedInitiatorDomains: ['old.film.example'] },
+      { urlFilter: '||ads.example/img/*', resourceTypes: ['image', 'xmlhttprequest'] },
+    ]);
   });
 
   it('honours the exceptions that stop rules breaking a site', () => {
@@ -97,6 +131,13 @@ describe('filters', () => {
     expect(matcher.selectorsFor('film.example')).toEqual(['.ad-box', '.film-ad']);
     expect(matcher.selectorsFor('www.shop.example')).toEqual([]);
     expect(matcher.selectorsFor('plain.example')).toEqual([]);
+  });
+
+  it('leaves the checks between a viewer and a site alone', () => {
+    const matcher = createMatcher(base, easylist);
+    for (const host of ['challenges.cloudflare.com', 'static.cloudflareinsights.com', 'js.hcaptcha.com', 'www.google.com', 'www.gstatic.com', 'www.recaptcha.net']) {
+      expect(matcher.isAd(`https://${host}/api.js`, 'https://film.example/')).toBe(false);
+    }
   });
 
   it("never treats a site's own requests as ads", () => {

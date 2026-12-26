@@ -36,8 +36,8 @@ function cleanReport(value: unknown): Report | null {
   return action === 'add' || action === 'history' ? { ...visit, action } : visit;
 }
 
-/** What the viewer chose for the look of the menu on sites. Not a secret, so it is not sealed. */
-export type Look = Pick<Settings, 'theme' | 'accent' | 'language'>;
+/** What a page has to know of the viewer's settings: how the menu looks, and whether visits are kept at all. Not a secret, so not sealed. */
+export type Look = Pick<Settings, 'theme' | 'accent' | 'language' | 'recordHistory'>;
 
 /**
  * What waits in the launch parameters: the start screen's public key and look (it writes both), and
@@ -67,8 +67,8 @@ export function readBox(system: System): Box {
   const key = box?.key && typeof box.key === 'object' ? (box.key as JsonWebKey) : null;
   const log = Array.isArray(box?.log) ? box.log.filter((item): item is string => typeof item === 'string' && item.length <= 4000) : [];
   // Only values we know get through: a page can write anything here.
-  const { theme, accent, language } = parseSettings(box?.look);
-  const look = box?.look && typeof box.look === 'object' ? { theme, accent, language } : null;
+  const { theme, accent, language, recordHistory } = parseSettings(box?.look);
+  const look = box?.look && typeof box.look === 'object' ? { theme, accent, language, recordHistory } : null;
   return { key, log, look };
 }
 

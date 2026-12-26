@@ -7,6 +7,8 @@ export async function mailbox(home) {
   const saved = await store.get(home ? null : ['look', 'key']);
   const entries = Object.keys(saved).filter(key => key.startsWith('visit/')).sort();
   const box = { key: saved.key, look: saved.look, log: entries.slice(-LOG_LIMIT).map(key => saved[key]) };
+  // A page that stays open goes by what is chosen on the start screen meanwhile, such as whether visits are kept.
+  if (!home) chrome.storage.onChanged.addListener(({ look }) => look && (box.look = look.newValue));
   return {
     get launchParams() { return { tvb: box }; },
     set launchParams(value) {
